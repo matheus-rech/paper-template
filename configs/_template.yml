@@ -1,0 +1,76 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# PAPER CONFIG TEMPLATE
+#
+# Copy this file, rename it after your paper, and edit. Nothing else in the
+# repository needs to change:
+#
+#   cp configs/_template.yml configs/my_paper.yml
+#   quarto render paper_template.qmd -P config:configs/my_paper.yml
+#
+# Every key below is read by paper_template.qmd. Variable names must exist in
+# the analytic file (see data/elsi_master_codebook.csv for the ELSI backbone).
+# ─────────────────────────────────────────────────────────────────────────────
+
+paper:
+  title: "Full manuscript title"
+  short_title: "Running head"
+  target_journal: "Journal name"
+  authors: "First Author (Affiliation); Coauthors TBD"
+
+sample:
+  data_file: "data/elsi_master.parquet"  # .parquet, .csv or .dta; override with PAPER_DATA
+  age_min: 50                  # Primary analytic age restriction
+  sensitivity_age_min: 60      # Optional secondary restriction
+  include_waves: [1, 2, 3]     # Waves pooled as independent cross-sections
+  survey_weight: "w_pooled"    # Weight column; PSU = psu, stratum = stratum
+  na_drop: false               # false = keep NA and use MI, true = complete case
+
+outcomes:
+  primary: "outcome_binary"    # Binary outcome (0/1) for the PR model
+  sensitivity: []              # Alternative operationalisations
+  components: []               # Sub-items shown in Table 1 (optional)
+  dyads: []                    # Pairwise combinations, if the outcome is a triad
+
+exposures:
+  primary: "exposure_var"      # Headline exposure / stratifier for Table 1
+  secondary:                   # Adjustment set for the regression model
+    - "age_cat"
+    - "female"
+    - "educ_cat"
+    - "income_pc_tercile"
+    - "region_label"
+    - "urban"
+    - "wave"
+
+modules:                       # Turn analytic sections on/off
+  table1: true                 # § 2  Survey-weighted Table 1
+  prevalence_map: true         # § 3  Prevalence by region and age group
+  poisson_PR: true             # § 4  Survey-weighted Poisson PR model
+  iptw: false                  # § 5  Requires iptw_settings below
+  lca: false                   # § 6  Requires lca_settings below
+  network: false               # § 7  Requires network_settings below
+  decomposition: false         # § 8  Requires decomposition_settings below
+  evalue: true                 # § 9  E-values for each PR term
+  ml_clustering: false         # § 10 k-means robustness check for LCA
+  iptw_diagnostics: false      # Refit the primary model on combined weights
+  mediation: false             # Reserved (IORW mediation, not yet wired)
+
+# Required only when modules.iptw is true
+# iptw_settings:
+#   treatment: "binary_treatment_var"
+#   ps_covariates: ["age", "female", "race", "educ_years", "income_pc", "urban", "region"]
+
+# Required only when modules.lca or modules.ml_clustering is true
+# lca_settings:
+#   indicators: ["item1", "item2", "item3", "item4"]   # binary items
+#   classes_to_try: [2, 3, 4, 5]
+#   primary_classes: 3
+
+# Required only when modules.network is true
+# network_settings:
+#   variables: ["item1", "item2", "item3", "item4", "item5"]
+
+# Required only when modules.decomposition is true
+# decomposition_settings:
+#   group_var: "binary_group_var"
+#   covariates: ["age", "female", "educ_years", "income_pc", "urban"]

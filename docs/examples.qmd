@@ -1,0 +1,33 @@
+---
+title: "Worked examples"
+---
+
+Both documents below were rendered from this template with no code changes — only a different config file. They are the fastest way to see what your own render will look like.
+
+## NPH-phenotype triad
+
+Age ≥ 60, waves 1–3 pooled, outcome `nph_triad`, exposure `age_cat`. All eleven modules executed, including a four-class LCA, an EBIC-glasso symptom network, Oaxaca decomposition of the race gap, and k-means robustness.
+
+[Open the rendered analysis](examples/nph_triad_example.html){target="_blank"} · config: `configs/nph_triad.yml`
+
+## Cancer-survivor frailty
+
+Age ≥ 50, waves 2–3, outcome `fr_frail_bin` (Fried frail), exposure `cancer_survivor`, with IPTW using combined survey × propensity weights and SMD balance diagnostics, plus a Fried-component network and decomposition of the survivor gap.
+
+[Open the rendered analysis](examples/cancer_frailty_example.html){target="_blank"} · config: `configs/cancer_frailty.yml`
+
+## What to notice
+
+- The two documents have the **same section structure**. Modules that are off simply do not appear.
+- § 1's flow table makes the sample cascade auditable in both.
+- The cancer-frailty render shows the balance table you should always inspect before trusting an IPTW estimate.
+- The NPH render shows the BIC/entropy sweep you should inspect before committing to a class solution.
+
+Reproduce either one:
+
+```bash
+make paper CONFIG=configs/nph_triad.yml
+make paper CONFIG=configs/cancer_frailty.yml
+# or both, as a portability check:
+./smoke_test.sh
+```

@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+title: "paper-template: a config-driven Quarto workspace for survey-weighted observational papers"
+message: "If you use this template, please cite it."
+type: software
+authors:
+  - family-names: Rech
+    given-names: Matheus Machado
+    affiliation: Harvard T.H. Chan School of Public Health
+    orcid: "https://orcid.org/0000-0002-0000-0000"
+repository-code: "https://github.com/matheus-rech/paper-template"
+url: "https://matheus-rech.github.io/paper-template/"
+license: MIT
+year: 2026

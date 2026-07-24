@@ -1,0 +1,46 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - examples/*.html
+
+website:
+  title: "paper-template"
+  description: "Config-driven Quarto workspace for survey-weighted observational papers"
+  site-url: "https://matheus-rech.github.io/paper-template/"
+  repo-url: "https://github.com/matheus-rech/paper-template"
+  repo-actions: [issue]
+  navbar:
+    left:
+      - href: index.qmd
+        text: Overview
+      - href: quickstart.qmd
+        text: Quickstart
+      - href: workflow.qmd
+        text: Paper workflow
+      - href: config-reference.qmd
+        text: Config reference
+      - href: modules.qmd
+        text: Analytic modules
+      - href: data.qmd
+        text: Data
+      - href: examples.qmd
+        text: Examples
+      - href: troubleshooting.qmd
+        text: Troubleshooting
+    right:
+      - icon: github
+        href: https://github.com/matheus-rech/paper-template
+        aria-label: GitHub repository
+  page-footer:
+    left: "MIT licensed. No participant-level data is distributed here."
+    right: "Built with Quarto"
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    code-copy: true
+    code-overflow: wrap
+    anchor-sections: true

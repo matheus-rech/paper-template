@@ -1,0 +1,70 @@
+# Configuration for the cancer-survivor frailty manuscript
+
+paper:
+  title: "Frailty in older Brazilian cancer survivors: a nationally representative analysis of ELSI-Brazil"
+  short_title: "Frailty in older Brazilian cancer survivors"
+  target_journal: "Lancet Healthy Longevity / JNCI"
+  authors: "Matheus Rech (Harvard T.H. Chan School of Public Health); collaborators TBD"
+
+sample:
+  data_file: "data/elsi_master.parquet"   # relative to repo root; override with PAPER_DATA
+  age_min: 50
+  include_waves: [2, 3]        # Cancer treatment detail only in W2/W3
+  survey_weight: "w_pooled"
+  na_drop: false
+
+outcomes:
+  primary: "fr_frail_bin"      # Derived inline: fried_class == "Frail"
+  sensitivity:
+    - "frail_FI"
+
+exposures:
+  primary: "cancer_survivor"   # The exposure is being a survivor
+  secondary:
+    - "cancer_chemo_b"
+    - "cancer_surg_b"
+    - "cancer_radio_b"
+    - "years_since_cancer"
+
+modules:
+  table1: true
+  prevalence_map: false
+  poisson_PR: true
+  iptw: true                   # Survivor vs non-survivor benefits from IPTW
+  lca: false
+  network: true                # Network of Fried components
+  decomposition: true          # Decompose survivor-vs-non-survivor frailty gap
+  mediation: false             # Could enable later for treatment mediation
+  evalue: true
+  ml_clustering: false
+  iptw_diagnostics: true
+
+iptw_settings:
+  treatment: "cancer_survivor"
+  ps_covariates:
+    - "age"
+    - "female"
+    - "race"
+    - "educ_years"
+    - "income_pc"
+    - "urban"
+    - "region"
+
+network_settings:
+  variables:
+    - "fr_weight_loss"
+    - "fr_exhaust"
+    - "fr_low_act"
+    - "fr_slow_gait"
+    - "fr_weak_grip"
+    - "cog_z"
+    - "fi_cesd_dep"
+
+decomposition_settings:
+  group_var: "cancer_survivor"
+  covariates:
+    - "age"
+    - "female"
+    - "educ_years"
+    - "income_pc"
+    - "urban"

@@ -1,0 +1,51 @@
+---
+title: "Troubleshooting"
+---
+
+## "Analytic file not found"
+
+The path in `sample.data_file` does not exist and `PAPER_DATA` is unset. Set it and re-render:
+
+```bash
+export PAPER_DATA=/absolute/path/to/elsi_master.parquet
+```
+
+## "R/helpers.R not found — render from the repository root"
+
+Quarto was invoked from a subdirectory. Render from the repo root, or use `make paper CONFIG=...`.
+
+## `modules.iptw is true but iptw_settings: is missing`
+
+The validator caught a config that would have failed mid-render. Add the settings block shown in the [config reference](config-reference.qmd).
+
+## Table 1 is missing from the output
+
+`gtsummary` is not installed, or `tbl_svysummary` failed on a variable type. The template logs the error and continues by design. Install it (`Rscript R/00_setup_packages.R`) and check that the stratifier is categorical with no empty levels.
+
+## The network section prints a correlation matrix instead of a graph
+
+`bootnet` or `qgraph` is unavailable, or the input matrix was not positive definite. The fallback is deliberate. Install the optional packages, and remove composite scores (such as a mean of two z-scores) from `network_settings.variables` — those are collinear with their components and are dropped at |r| > 0.97.
+
+## LCA fails or BIC keeps falling at the largest K
+
+`poLCA` needs positive integers; the template shifts 0/1 to 1/2 automatically, so a failure usually means a non-binary or all-missing indicator. If BIC is still decreasing at your largest K, the extra classes may be unidentified — inspect entropy and the smallest class size before increasing K.
+
+## Extreme IPTW weights, or |SMD| still above 0.10
+
+Positivity is failing for some covariate pattern. Trim or coarsen the offending covariate, reduce the propensity model, and report the trimming rule. Do not simply increase the weight cap and move on.
+
+## `svy_PR` warns about non-integer counts
+
+Expected. It is a quasi-Poisson working model used to obtain prevalence ratios with robust standard errors, not a count model.
+
+## Lonely-PSU errors
+
+Some stratum has a single PSU in the restricted sample. The design is built with the mean-centring adjustment; if it still fails, collapse strata or relax the age/wave restriction and document the change.
+
+## The render is very slow
+
+`bootnet` with 200 bootstraps and the LCA sweep dominate. Toggle `network` and `lca` off while iterating on the sample and the primary model, then turn them on for the final render. Quarto's `freeze: auto` also caches unchanged chunks.
+
+## Still stuck
+
+Open an issue on [GitHub](https://github.com/matheus-rech/paper-template/issues) with the config file, the failing chunk name, and the last 20 lines of the render log.

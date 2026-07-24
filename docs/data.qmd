@@ -1,0 +1,46 @@
+---
+title: "Data"
+subtitle: "What the template expects, and what is never committed"
+---
+
+## Policy
+
+No participant-level data lives in this repository, and no synthetic stand-in is provided — analyses are run against real, authorised files only. `data/` is git-ignored apart from its README and the codebook.
+
+## Path resolution
+
+1. `PAPER_DATA` environment variable, if set
+2. otherwise `sample.data_file` from the active config
+
+```bash
+export PAPER_DATA=~/secure/elsi/elsi_master.parquet
+make paper CONFIG=configs/nph_triad.yml
+```
+
+If neither path exists the render stops immediately with an explicit message instead of failing later inside a model.
+
+## Expected shape
+
+One row per respondent-wave. Accepted formats: `.parquet` (fastest), `.csv`, `.dta`.
+
+| Column | Role |
+|--------|------|
+| `wave` | Pooling and wave-stratified estimates |
+| `psu` | Primary sampling unit |
+| `stratum` | Sampling stratum |
+| weight named in `sample.survey_weight` | Analytic weight, rescaled across pooled waves |
+| `age`, `age_cat`, `female`, `race_label`, `nonwhite`, `educ_cat`, `educ_years`, `income_pc`, `income_pc_tercile`, `region_label`, `urban` | Standard covariate block used by Table 1, the adjustment set, and decomposition |
+
+Plus every outcome, exposure, LCA indicator, and network variable your config names.
+
+## Survey design assumptions
+
+Waves are treated as **independent pooled cross-sections**, not a closed cohort: wave indicators are kept in adjusted models, weights are reconciled across waves, and PSU/stratum are declared for Taylor-series variance estimation. If your question genuinely requires within-person change, this template is the wrong starting point — it will give you the right standard errors for the wrong estimand.
+
+## ELSI-Brasil backbone
+
+The two shipped configs were written against a harmonised ELSI-Brasil Waves 1–3 master file: 30,134 respondent-waves, 214 variables, including pooled weights, NPH triad items, Fried frailty components, a deficit-accumulation frailty index, cancer site and treatment variables, pain and polypharmacy items, out-of-pocket expenditure indicators, stroke and rehabilitation access, and harmonised cognition and CES-D fields. `data/elsi_master_codebook.csv` documents the variables. The public ELSI files must be obtained from the study's own distribution channel; they are not redistributed here.
+
+## Data-availability statement to reuse
+
+> The analytic dataset derives from [SURVEY], whose public-use files are available from [SOURCE] under its data use terms. Participant-level data are not redistributed with the analysis code. All code, the harmonisation scripts, and the paper configuration used to produce the reported estimates are available at [REPO URL] (commit [HASH]).

@@ -1,0 +1,215 @@
+variable,domain,description,dtype,n_obs,pct_missing,n_unique
+id_orig,ID,Original respondent ID (wave-specific),int32,30134,0.0,30134
+hhid_orig,ID,Original household ID (wave-specific),float32,30134,0.0,8355
+wave,Design,"Wave indicator: 1=2015-16, 2=2019-21, 3=2023-24",int64,30134,0.0,3
+wave_label,Design,Human-readable wave label,str,30134,0.0,3
+psu,Design,Primary sampling unit (municipality/census tract),float64,30134,0.0,547
+stratum,Design,"Sampling stratum (1=≤26,700 pop; 2=26,701-135k; 3=135k-750k; 4=>750k)",float64,30134,0.0,42
+w_orig,Design,Original calibrated weight (baseline normalised mean=1; W2/W3 population-scaled),float64,30134,0.0,15031
+w_within,Design,Within-wave normalised weight (mean=1 within each wave),float64,30134,0.0,15031
+w_pooled,Design,Pooled weight: w_within / 3 (use for pooled-mean estimation),float64,30134,0.0,15030
+w_pop,Design,Population-scaled weight (baseline rescaled to ~49M; W2/W3 native),float64,30134,0.0,15031
+region,Design,"Geographic region (1=North, 2=NE, 3=SE, 4=S, 5=CW)",float64,30134,0.0,5
+region_label,Design,Region label,str,30134,0.0,5
+area,Design,"Area (1=urban, 2=rural)",float64,30134,0.0,2
+urban,Design,"Binary urban indicator (1=urban, 0=rural)",Int8,30134,0.0,2
+age,Demographics,Age at interview (years; 50+),float32,30134,0.0,59
+age_cat,Demographics,Age category (50-59 / 60-69 / 70-79 / 80+),category,30134,0.0,4
+sex,Demographics,"Sex (0=Female, 1=Male)",int8,30134,0.0,2
+female,Demographics,Binary female indicator,Int8,30134,0.0,2
+race,Demographics,"Self-reported colour/race (1=White, 2=Black, 3=Asian, 4=Brown/Pardo, 5=Indigenous)",int8,30134,0.0,6
+race_label,Demographics,Race label,str,29679,1.51,5
+nonwhite,Demographics,Binary non-white (Black/Brown/Indigenous),Int8,30134,0.0,2
+educ_grade,Demographics,Highest grade completed (raw),int8,30134,0.0,19
+educ_years,Demographics,Years of education (cleaned),float64,29815,1.06,18
+educ_cat,Demographics,Education category (None / 1-4 / 5-8 / 9-11 / 12+),category,29815,1.06,4
+marital,Demographics,Marital status (raw),int8,30134,0.0,4
+lit,Demographics,Literacy: can read/write a note (q2),int8,30134,0.0,4
+income_hh,Demographics,"Monthly household income (BRL, pre-computed)",float32,28766,4.54,2547
+income_pc,Demographics,Monthly household income per capita (BRL),float32,28766,4.54,3621
+income_pc_tercile,Demographics,Income tercile within wave (Low/Mid/High),category,28766,4.54,3
+incont_any,NPH triad,"Urinary/fecal incontinence raw (p58): 1=No, 2=Urine, 3=Feces, 4=Both, 9=DK",int8,30134,0.0,5
+incont_urine_severity,NPH triad,Incontinence severity 0-10 (p59),float64,2526,91.62,11
+nph_ui,NPH triad,"Urinary incontinence (urine-positive: p58 ∈ {2,4})",Int8,30134,0.0,2
+recall_words,NPH triad,"Word recall (q13, 0-10)",float64,27414,9.03,11
+verbal_fluency,NPH triad,"Animal verbal fluency (q14, 1-min count)",float64,26878,10.81,36
+recall_z,NPH triad,"Word recall, age/sex/education-residualised z within wave",float64,27178,9.81,11842
+fluency_z,NPH triad,Verbal fluency z within wave,float64,26693,11.42,17623
+cog_z,NPH triad,"Composite cognitive z = mean(recall_z, fluency_z)",float64,27263,9.53,24523
+cog_impair,NPH triad,Cognitive impairment (cog_z < -1 SD),Int8,27263,9.53,2
+cog_impair_15sd,NPH triad,"Cognitive impairment (cog_z < -1.5 SD, sensitivity)",Int8,27263,9.53,2
+gait_walk100_diff,NPH triad,"Difficulty walking 100m (p7, harmonised across waves)",float64,30022,0.37,2
+gait_walk1km_diff,NPH triad,"Difficulty walking 1 km (p6, harmonised)",float64,29935,0.66,2
+gait_device,NPH triad,Uses walking device (p3),Int8,29834,1.0,2
+gait_fall,NPH triad,Any fall in past 12 months (n18),float64,30025,0.36,2
+gait_balance_fail,NPH triad,Failed semi-tandem balance test (mf31),Int8,30134,0.0,2
+nph_gait,NPH triad,Composite gait disturbance (any of walk100/device/fall),Int8,30092,0.14,2
+nph_gait_strict,NPH triad,Strict gait (walk100 OR device only),Int8,29910,0.74,2
+nph_triad,NPH triad,NPH-phenotype triad (gait + cog<-1SD + UI),Int8,29672,1.53,2
+nph_triad_strict,NPH triad,NPH-phenotype triad strict (strict gait + cog<-1.5SD + UI),Int8,29692,1.47,2
+dyad_gait_cog,NPH triad,Gait + cognition dyad (no UI required),Int8,28490,5.46,2
+dyad_gait_ui,NPH triad,Gait + UI dyad,Int8,30134,0.0,2
+dyad_cog_ui,NPH triad,Cognition + UI dyad,Int8,29606,1.75,2
+weight_loss,Frailty,"Unintentional weight loss (n69, raw)",int8,30134,0.0,3
+energy_full,Frailty,"How often feel full of energy (s50, raw)",int32,30134,0.0,5
+walk_days,Frailty,Days walked >=10 min last week (l5),int8,30134,0.0,9
+walk_min_day,Frailty,Walking minutes per day on walking days,int16,30134,0.0,219
+walk_min_week,Frailty,Walking minutes per week (derived),int16,30134,0.0,367
+grip_max,Frailty,Maximum handgrip strength across 3 attempts (kg),int16,30134,0.0,82
+bmi,Frailty,Body mass index (kg/m²),float32,30134,0.0,22612
+fr_weight_loss,Frailty,Fried component: unintentional weight loss,Int8,29453,2.26,2
+fr_exhaust,Frailty,Fried component: exhaustion (CES-D r3 or r9 positive),Int8,26600,11.73,2
+fr_low_act,Frailty,"Fried component: low activity (bottom quintile walking, sex-wave-stratified)",Int8,30134,0.0,2
+fr_slow_gait,Frailty,Fried component: slow gait (walk100 difficulty),float64,30022,0.37,2
+fr_weak_grip,Frailty,"Fried component: weak grip (bottom quintile, BMI-sex-wave-stratified)",Int8,30134,0.0,2
+fried_score,Frailty,Fried frailty score (0..5),Float64,30085,0.16,6
+fried_class,Frailty,Fried class (Robust / Pre-frail / Frail),category,30085,0.16,3
+fi_score,Frailty,Deficit-accumulation frailty index (0..1),Float64,30069,0.22,153
+frail_FI,Frailty,Frail by FI >= 0.25,Int8,30069,0.22,2
+fi_n_measured,Frailty,Number of deficits measured (denominator),int64,30134,0.0,19
+cancer_ever,Cancer,"Lifetime cancer diagnosis (n60, raw)",int8,30134,0.0,3
+cancer_survivor,Cancer,Binary cancer survivor,Int8,30045,0.3,2
+cancer_age,Cancer,Age at first cancer diagnosis,float64,20722,31.23,73
+years_since_cancer,Cancer,Years since cancer diagnosis (age − cancer_age),float64,20722,31.23,143
+cancer_tx_2y,Cancer,"Any cancer treatment in last 2 years (n60_3, raw)",float64,20722,31.23,3
+cancer_active_tx,Cancer,Binary active treatment in last 2y,Int8,1023,96.61,2
+cancer_chemo,Cancer,"Treatment was chemotherapy (n60_51, raw)",float64,20722,31.23,4
+cancer_chemo_b,Cancer,Binary chemotherapy,Int8,525,98.26,2
+cancer_surg,Cancer,"Treatment was surgery (n60_52, raw)",float64,20722,31.23,4
+cancer_surg_b,Cancer,Binary cancer surgery,Int8,526,98.25,2
+cancer_radio,Cancer,"Treatment was radiation (n60_53, raw)",float64,20722,31.23,4
+cancer_radio_b,Cancer,Binary radiotherapy,Int8,521,98.27,2
+cancer_tx_first,Cancer,First treatment vs recurrence (n60_4),float64,20722,31.23,4
+cancer_outlook,Cancer,Self-perceived 2y trajectory (n60_7),float64,20722,31.23,5
+cancer_site_breast,Cancer,Breast cancer (W3 only),float64,10773,64.25,3
+cancer_site_uterine,Cancer,Uterine cancer (W3),float64,10773,64.25,3
+cancer_site_ovarian,Cancer,Ovarian cancer (W3),float64,10773,64.25,4
+cancer_site_prostate,Cancer,Prostate cancer (W3),float64,10773,64.25,3
+cancer_site_lung,Cancer,Lung/bronchial cancer (W3),float64,10773,64.25,3
+cancer_site_skin,Cancer,Skin cancer (W3),float64,10773,64.25,3
+cancer_site_gastro_intest,Cancer,GI cancer (W3),float64,10773,64.25,3
+cancer_site_pancreas,Cancer,Pancreatic cancer (W3),float64,10773,64.25,3
+cancer_site_liver,Cancer,Liver cancer (W3),float64,10773,64.25,3
+cancer_site_brain,Cancer,Brain cancer (W3),float64,10773,64.25,3
+cancer_site_leukemia,Cancer,Leukaemia (W3),float64,10773,64.25,3
+cancer_site_other,Cancer,Other cancer (W3),float64,10773,64.25,4
+pain_bother,Pain,"Frequent bothersome pain (n75_1, raw)",float64,20722,31.23,3
+pain_freq_bother,Pain,Binary frequent bothersome pain,Int8,20630,31.54,2
+pain_intensity,Pain,Pain intensity (n75_2),float64,20722,31.23,5
+pain_interf,Pain,"Pain interferes with daily life (n75_3, raw)",float64,20722,31.23,4
+pain_interferes,Pain,Binary pain interference,Int8,7802,74.11,2
+pain_duration,Pain,"Pain duration (n75_31, W3 only)",float64,10773,64.25,6
+pain_otc,Pain,OTC analgesic last 3 mo (n75_4),float64,20722,31.23,4
+pain_rx,Pain,Prescription analgesic last 3 mo (n75_5),float64,20722,31.23,4
+meds_any,Pain,Any regular medications (t1),int32,30134,0.0,3
+meds_count,Pain,Number of regular medications,float64,21256,29.46,29
+polypharm_5plus,Pain,Polypharmacy (≥5 regular meds),Int8,21256,29.46,2
+surg_cataract,Surgery,Cataract surgery (n14),int8,30134,0.0,4
+surg_hip_replace,Surgery,Hip joint replacement (n24),int8,30134,0.0,4
+surg_hip_fx,Surgery,Surgery for hip/femur fracture (n22),int8,30134,0.0,5
+surg_knee,Surgery,Knee joint replacement (n26),int8,30134,0.0,4
+surg_cardiac,Surgery,Cardiac bypass/stent/angioplasty (n66),int8,30134,0.0,3
+surg_oophorect,Surgery,"Oophorectomy (m12_1, W3)",float64,10773,64.25,4
+hosp_12mo,Surgery,Hospital admission last 12 mo (u42),int8,30134,0.0,3
+hosp_n,Surgery,Number of hospitalisations (u43),int16,30134,0.0,26
+hosp_days_last,Surgery,Days in latest hospitalisation (u44),int16,30134,0.0,58
+hosp_recommend,Surgery,Recommend hospital doctors? (u45),int32,30134,0.0,5
+pcp_followup,Surgery,PCP post-discharge follow-up (u46),int32,30134,0.0,5
+oop_hosp_any_90d,Financial,Any OOP hospitalisation expenditure 90d (u57),int8,30134,0.0,3
+oop_hosp_amt_90d,Financial,"OOP hospitalisation amount 90d (u58, BRL)",int32,30134,0.0,68
+oop_any,Financial,Binary OOP last 90d,Int8,30002,0.44,2
+oop_amt,Financial,Cleaned OOP amount (BRL),float64,20772,31.07,66
+monthly_oop,Financial,Monthly OOP (oop_amt / 3),float64,20772,31.07,66
+oop_to_income,Financial,Monthly OOP / household income,float64,18840,37.48,1169
+catast_10,Financial,Catastrophic OOP > 10% threshold,Int8,19404,35.61,2
+catast_25,Financial,Catastrophic OOP > 25% threshold,Int8,19404,35.61,2
+catast_40,Financial,Catastrophic OOP > 40% (LCoGS indicator 6),Int8,19404,35.61,2
+pov_line,Financial,Wave-specific Brazil poverty line BRL/pc/month,int64,30134,0.0,3
+pov_pre,Financial,Below poverty line pre-OOP,Int8,30134,0.0,2
+pov_post,Financial,Below poverty line post-OOP,Int8,30134,0.0,2
+impoverished_by_oop,Financial,Impoverished by OOP (LCoGS indicator 5),Int8,30134,0.0,2
+priv_ins,Financial,Private health insurance (u1),int32,30134,0.0,3
+priv_ins_fee,Financial,"Monthly premium (u3, BRL)",int32,30134,0.0,679
+priv_ins_payer,Financial,Who pays premium (u5),int32,30134,0.0,9
+hh_priv_ins,Financial,Any household private insurance (c16),int8,30134,0.0,3
+stroke_ever,Stroke,Lifetime stroke (n52),int8,30134,0.0,3
+stroke_survivor,Stroke,Binary stroke survivor,Int8,30032,0.34,2
+stroke_age,Stroke,Age at first stroke (n53),int16,30134,0.0,92
+stroke_n_episodes,Stroke,"Total stroke episodes (n53_3, W2/W3)",float64,20722,31.23,15
+stroke_problems,Stroke,Currently has stroke-related problems (n53_5),float64,20722,31.23,4
+stroke_has_problems,Stroke,Binary stroke problems,Int8,920,96.95,2
+stroke_rehab,Stroke,"Receives PT/OT/speech therapy (n53_6, W2/W3)",float64,20722,31.23,3
+stroke_in_rehab,Stroke,Binary in rehab,Int8,736,97.56,2
+stroke_meds,Stroke,Currently on stroke meds (n53_4),float64,20722,31.23,4
+srh,Chronic,Self-rated health (1=excellent..5=very poor),int8,30134,0.0,7
+cc_htn,Chronic,Doctor-diagnosed hypertension,int8,30134,0.0,4
+cc_dm,Chronic,Doctor-diagnosed diabetes,int8,30134,0.0,8
+cc_chol,Chronic,High cholesterol,int8,30134,0.0,3
+cc_heart_attack,Chronic,Heart attack,int8,30134,0.0,3
+cc_chf,Chronic,Heart failure,int8,30134,0.0,3
+cc_asthma,Chronic,Asthma,int8,30134,0.0,3
+cc_stroke_cond,Chronic,Stroke (chronic-conditions block),int8,30134,0.0,3
+cc_arthritis,Chronic,Arthritis / rheumatism,int8,30134,0.0,3
+cc_osteoporosis,Chronic,Osteoporosis,int8,30134,0.0,3
+cc_cancer_cond,Chronic,"Cancer (chronic-conditions block, = cancer_ever)",int8,30134,0.0,3
+cc_lung,Chronic,Chronic lung disease,int8,30134,0.0,3
+cc_renal,Chronic,Chronic kidney disease,int8,30134,0.0,3
+cesd_r2,CES-D,CES-D: felt depressed last week (raw),float64,30133,0.0,4
+cesd_r3,CES-D,CES-D: things were difficult,float64,30133,0.0,4
+cesd_r4,CES-D,CES-D: sleep not restful,float64,30133,0.0,4
+cesd_r5,CES-D,CES-D: felt happy (reverse),float64,30133,0.0,4
+cesd_r6,CES-D,CES-D: felt lonely,float64,30133,0.0,4
+cesd_r7,CES-D,CES-D: enjoyed life (reverse),float64,30133,0.0,4
+cesd_r8,CES-D,CES-D: felt sad,float64,30133,0.0,4
+cesd_r9,CES-D,CES-D: unable to carry out things,float64,30133,0.0,4
+disabled_any,Function,Any functional disability (walk100/device/chair),Int8,30134,0.0,2
+walk_block_diff,Other / raw,(unclassified - see source labels),int8,30134,0.0,6
+walk_1km_diff,Other / raw,(unclassified - see source labels),int8,30134,0.0,6
+walk_device,Other / raw,(unclassified - see source labels),int8,30134,0.0,3
+height_m,Other / raw,(unclassified - see source labels),float32,30134,0.0,1675
+weight_kg,Other / raw,(unclassified - see source labels),float32,30134,0.0,2554
+balance_side,Other / raw,(unclassified - see source labels),float64,30134,0.0,348
+balance_semitand,Other / raw,(unclassified - see source labels),float64,30134,0.0,806
+balance_tandem,Other / raw,(unclassified - see source labels),float64,30134,0.0,1951
+fall_12mo,Other / raw,(unclassified - see source labels),int8,30134,0.0,3
+fall_count,Other / raw,(unclassified - see source labels),int16,30134,0.0,29
+adl_chair_rise,Other / raw,(unclassified - see source labels),float64,20722,31.23,3
+gait_chair_rise_diff,Other / raw,(unclassified - see source labels),float64,20622,31.57,2
+cesd_r2_bin,Other / raw,(unclassified - see source labels),float64,26569,11.83,2
+cesd_r3_bin,Other / raw,(unclassified - see source labels),float64,26542,11.92,2
+cesd_r4_bin,Other / raw,(unclassified - see source labels),float64,26548,11.9,2
+cesd_r5_bin,Other / raw,(unclassified - see source labels),float64,26430,12.29,2
+cesd_r6_bin,Other / raw,(unclassified - see source labels),float64,26544,11.91,2
+cesd_r7_bin,Other / raw,(unclassified - see source labels),float64,26315,12.67,2
+cesd_r8_bin,Other / raw,(unclassified - see source labels),float64,26514,12.01,2
+cesd_r9_bin,Other / raw,(unclassified - see source labels),float64,26432,12.29,2
+fi_srh,Other / raw,(unclassified - see source labels),Int8,30134,0.0,2
+fi_htn,Other / raw,(unclassified - see source labels),Int8,4678,84.48,2
+fi_dm,Other / raw,(unclassified - see source labels),Int8,2255,92.52,2
+fi_chol,Other / raw,(unclassified - see source labels),Int8,29693,1.46,2
+fi_mi,Other / raw,(unclassified - see source labels),Int8,30027,0.36,2
+fi_chf,Other / raw,(unclassified - see source labels),Int8,29937,0.65,2
+fi_asthma,Other / raw,(unclassified - see source labels),Int8,29948,0.62,2
+fi_stroke,Other / raw,(unclassified - see source labels),Int8,30032,0.34,2
+fi_arthr,Other / raw,(unclassified - see source labels),Int8,29895,0.79,2
+fi_osteo,Other / raw,(unclassified - see source labels),Int8,29855,0.93,2
+fi_cancer,Other / raw,(unclassified - see source labels),Int8,30045,0.3,2
+fi_lung,Other / raw,(unclassified - see source labels),Int8,30029,0.35,2
+fi_renal,Other / raw,(unclassified - see source labels),Int8,28031,6.98,2
+fi_walk1km,Other / raw,(unclassified - see source labels),float64,29935,0.66,2
+fi_walk100m,Other / raw,(unclassified - see source labels),float64,30022,0.37,2
+fi_chair,Other / raw,(unclassified - see source labels),float64,20622,31.57,2
+fi_device,Other / raw,(unclassified - see source labels),Int8,29834,1.0,2
+fi_cesd_dep,Other / raw,(unclassified - see source labels),Int8,30134,0.0,2
+fi_cesd_diff,Other / raw,(unclassified - see source labels),Int8,30134,0.0,2
+fi_cesd_sleep,Other / raw,(unclassified - see source labels),Int8,30134,0.0,2
+fi_cesd_unhappy,Other / raw,(unclassified - see source labels),Int8,30134,0.0,2
+fi_cesd_lonely,Other / raw,(unclassified - see source labels),Int8,30134,0.0,2
+fi_cesd_anhedon,Other / raw,(unclassified - see source labels),Int8,30134,0.0,2
+fi_cesd_sad,Other / raw,(unclassified - see source labels),Int8,30134,0.0,2
+fi_cesd_unable,Other / raw,(unclassified - see source labels),Int8,30134,0.0,2
+fi_fall,Other / raw,(unclassified - see source labels),Int8,30025,0.36,2
+fi_incont,Other / raw,(unclassified - see source labels),Int8,30134,0.0,2
+fi_polypharm,Other / raw,(unclassified - see source labels),Int8,30134,0.0,2
+fi_pain,Other / raw,(unclassified - see source labels),Int8,20630,31.54,2
+fi_cog,Other / raw,(unclassified - see source labels),Int8,27263,9.53,2

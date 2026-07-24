@@ -1,0 +1,28 @@
+project:
+  type: default
+  output-dir: output
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-tools: true
+    df-print: paged
+    embed-resources: true
+    fig-width: 8
+    fig-height: 5
+  docx:
+    toc: true
+    number-sections: true
+
+execute:
+  warning: false
+  message: false
+  freeze: auto
+
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150

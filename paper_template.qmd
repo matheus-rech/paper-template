@@ -1,0 +1,366 @@
+---
+title: "ELSI-Brazil pooled analysis"
+subtitle: "Parameterised template — load a config to switch papers"
+date: today
+params:
+  config: "configs/nph_triad.yml"
+format:
+  html:
+    toc: true
+    code-fold: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+suppressPackageStartupMessages({
+  library(arrow); library(haven); library(dplyr); library(tidyr); library(readr)
+  library(yaml);  library(glue);  library(broom);  library(purrr)
+  library(survey); library(srvyr); library(ggplot2); library(gt); library(gtsummary)
+})
+
+# Load the shared analysis library
+helper_candidates <- c("R/helpers.R", file.path(getwd(), "R", "helpers.R"))
+helper_path <- helper_candidates[file.exists(helper_candidates)][1]
+if (is.na(helper_path)) stop("R/helpers.R not found — render from the repository root.")
+source(helper_path)
+
+# Load the per-paper configuration
+cfg <- yaml::read_yaml(params$config)
+
+# Echo config so the rendered output is self-documenting
+cat("CONFIG:", params$config, "\n")
+str(cfg, max.level = 2)
+```
+
+# `r cfg$paper$title`
+
+**Target journal:** `r cfg$paper$target_journal`
+**Authors:** `r cfg$paper$authors`
+**Generated:** `r Sys.Date()`
+
+---
+
+# 1. Data and sample construction
+
+```{r load-data}
+# Data path resolution order: PAPER_DATA env var > config value.
+# Nothing under data/ is version-controlled — see data/README.md.
+data_file <- Sys.getenv("PAPER_DATA", unset = cfg$sample$data_file)
+if (!file.exists(data_file)) {
+  stop(glue::glue(
+    "Analytic file not found: {data_file}\n",
+    "Place the harmonised master file under data/ or set PAPER_DATA=/path/to/file. ",
+    "See data/README.md."))
+}
+ext <- tools::file_ext(data_file)
+df_full <- switch(ext,
+  parquet = arrow::read_parquet(data_file),
+  dta     = haven::read_dta(data_file),
+  csv     = readr::read_csv(data_file, show_col_types = FALSE),
+  stop("Unsupported file type: ", ext))
+
+cat("Master file rows:", nrow(df_full), "  cols:", ncol(df_full), "\n")
+```
+
+```{r build-sample}
+df <- df_full |>
+  filter(wave %in% cfg$sample$include_waves,
+         age >= cfg$sample$age_min)
+
+# Paper-specific derived outcomes that aren't in the master file
+if (cfg$outcomes$primary == "fr_frail_bin") {
+  df <- df |> mutate(fr_frail_bin = as.integer(fried_class == "Frail"))
+}
+
+cat(glue::glue("Analytic sample n = {nrow(df)} (waves {paste(cfg$sample$include_waves, collapse=',')}, age >= {cfg$sample$age_min})\n"))
+```
+
+```{r build-design}
+des <- build_design(df, weight = cfg$sample$survey_weight)
+cat("Survey design built. Total weighted N =",
+    formatC(sum(weights(des)), format = "d", big.mark = ","), "\n")
+```
+
+```{r sample-flow}
+flow <- tibble(
+  step = c("Master file (all waves, age>=50)",
+           glue::glue("Restricted to waves {paste(cfg$sample$include_waves, collapse=',')}"),
+           glue::glue("Restricted to age >= {cfg$sample$age_min}")),
+  n = c(nrow(df_full),
+        sum(df_full$wave %in% cfg$sample$include_waves),
+        nrow(df))
+)
+flow |> gt() |> tab_header("Sample construction")
+```
+
+---
+
+# 2. Table 1 — survey-weighted descriptive
+
+```{r table1, results='asis'}
+if (isTRUE(cfg$modules$table1)) {
+
+  # Stratify by primary exposure for descriptive contrast
+  strat_var <- cfg$exposures$primary
+
+  vars_table1 <- c("age", "female", "race_label", "educ_cat",
+                   "income_pc_tercile", "region_label", "urban",
+                   cfg$outcomes$primary, cfg$outcomes$components)
+  vars_table1 <- intersect(vars_table1, names(df))
+
+  tbl <- tryCatch({
+    des |>
+      gtsummary::tbl_svysummary(
+        by = !!rlang::sym(strat_var),
+        include = vars_table1,
+        statistic = list(all_continuous() ~ "{mean} ({sd})",
+                         all_categorical() ~ "{n_unweighted} ({p}%)"),
+        missing = "ifany"
+      ) |>
+      gtsummary::add_overall() |>
+      gtsummary::modify_header(label ~ "**Variable**")
+  }, error = function(e) {
+    message("gtsummary failed: ", e$message); NULL
+  })
+
+  if (!is.null(tbl)) tbl
+}
+```
+
+---
+
+# 3. Weighted prevalence of the primary outcome
+
+```{r prev-overall}
+outc <- cfg$outcomes$primary
+exp1 <- cfg$exposures$primary
+overall <- wprev(des, outc)
+overall |> gt() |> tab_header(glue::glue("Overall prevalence: {outc}"))
+```
+
+```{r prev-by-exposure}
+by_exp <- wprev(des, outc, by = exp1)
+by_exp |> gt() |>
+  tab_header(glue::glue("Prevalence by {exp1}"))
+```
+
+```{r prev-by-wave}
+by_wave <- wprev(des, outc, by = "wave")
+by_wave |> gt() |> tab_header("Prevalence by wave")
+```
+
+```{r prev-by-region}
+if (isTRUE(cfg$modules$prevalence_map) && "region_label" %in% names(df)) {
+  by_region <- wprev(des, outc, by = "region_label")
+  print(by_region |> gt() |> tab_header("Prevalence by region"))
+
+  by_age <- wprev(des, outc, by = "age_cat")
+  print(by_age |> gt() |> tab_header("Prevalence by age group"))
+}
+```
+
+---
+
+# 4. Survey-weighted prevalence-ratio regression
+
+```{r poisson-PR, eval=cfg$modules$poisson_PR}
+if (isTRUE(cfg$modules$poisson_PR)) {
+  rhs <- paste(c(cfg$exposures$primary, cfg$exposures$secondary), collapse = " + ")
+  fml <- as.formula(paste(cfg$outcomes$primary, "~", rhs))
+  cat("Model formula:", deparse(fml), "\n\n")
+
+  pr_tbl <- tryCatch(svy_PR(des, fml),
+                     error = function(e) { message("Poisson failed: ", e$message); NULL })
+  if (!is.null(pr_tbl)) {
+    pr_tbl |> gt() |>
+      tab_header("Survey-weighted Poisson regression (PR with 95% CI)") |>
+      fmt_number(columns = c(PR, lo, hi), decimals = 2)
+  }
+}
+```
+
+---
+
+# 5. Inverse-probability-of-treatment weighting (IPTW)
+
+```{r iptw, eval=cfg$modules$iptw}
+if (isTRUE(cfg$modules$iptw) && !is.null(cfg$iptw_settings)) {
+  trt <- cfg$iptw_settings$treatment
+  cv  <- cfg$iptw_settings$ps_covariates
+  ps_rhs <- as.formula(paste("~", paste(cv, collapse = " + ")))
+
+  df_iptw <- df |> filter(!is.na(.data[[trt]])) |>
+    drop_na(any_of(cv))
+
+  iptw_out <- make_iptw(df_iptw, treat = trt, ps_formula = ps_rhs,
+                         svy_weight = cfg$sample$survey_weight,
+                         stabilize = TRUE)
+  df_iptw <- bind_cols(df_iptw, iptw_out)
+
+  des_iptw <- df_iptw |>
+    as_survey_design(ids = psu, strata = stratum,
+                     weights = iptw_combined, nest = TRUE)
+
+  bal <- balance_smd(df_iptw, treat = trt,
+                     covars = cv, iptw_combined = df_iptw$iptw_combined)
+  bal |> gt() |> tab_header("Covariate balance (SMD): before vs after IPTW")
+
+  # Refit primary model using combined weights
+  if (isTRUE(cfg$modules$iptw_diagnostics)) {
+    rhs2 <- paste(c(trt, cfg$exposures$secondary), collapse = " + ")
+    fml2 <- as.formula(paste(cfg$outcomes$primary, "~", rhs2))
+    pr_iptw <- svy_PR(des_iptw, fml2)
+    pr_iptw |> gt() |> tab_header("IPTW-weighted PR model (doubly-robust style)")
+  }
+}
+```
+
+---
+
+# 6. Latent class analysis
+
+```{r lca, eval=cfg$modules$lca}
+if (isTRUE(cfg$modules$lca) && !is.null(cfg$lca_settings)) {
+  ind <- cfg$lca_settings$indicators
+  classes <- cfg$lca_settings$classes_to_try
+
+  # poLCA requires variables coded as positive integers (1, 2, ...)
+  lca_dat <- df |>
+    select(all_of(ind)) |>
+    mutate(across(everything(),
+                  \(x) {
+                    x <- as.integer(x)
+                    x + 1L   # shift 0/1 -> 1/2
+                  }))
+
+  lca_out <- fit_lca(lca_dat, vars = ind, classes = classes)
+  lca_out$bic_table |> gt() |>
+    tab_header("LCA model selection (lower BIC, higher entropy preferred)")
+
+  # Report the primary K-class solution
+  k <- cfg$lca_settings$primary_classes
+  fit_k <- lca_out$fits[[as.character(k)]]
+  if (!is.null(fit_k)) {
+    cat("\nClass-conditional response probabilities (K =", k, "):\n")
+    print(round(fit_k$probs[[1]], 3))
+    cat("\nClass sizes (posterior proportions):\n")
+    print(round(fit_k$P, 3))
+  }
+}
+```
+
+---
+
+# 7. Network analysis
+
+```{r network, eval=cfg$modules$network, fig.height=6}
+if (isTRUE(cfg$modules$network) && !is.null(cfg$network_settings)) {
+  net_vars <- intersect(cfg$network_settings$variables, names(df))
+  net_dat <- df |> select(all_of(net_vars)) |>
+    mutate(across(everything(), as.numeric))
+
+  net_res <- fit_network(net_dat, vars = net_vars,
+                         default_method = "EBICglasso")
+
+  if (!is.null(net_res$network)) {
+    plot(net_res$network, layout = "spring",
+         title = "EBIC-glasso network of co-occurring symptoms")
+  } else {
+    cat("Pairwise correlation matrix (bootnet unavailable):\n")
+    print(round(net_res$adjacency, 2))
+  }
+
+  # Optional: bootstrap edge stability
+  if (.has("bootnet") && !is.null(net_res$network)) {
+    boot <- tryCatch(
+      bootnet::bootnet(net_res$network, nBoots = 200, type = "nonparametric",
+                       statistics = c("edge", "strength")),
+      error = function(e) { message("bootnet failed: ", e$message); NULL })
+    if (!is.null(boot)) {
+      cat("\nEdge stability bootstrap (200 reps) summary:\n")
+      print(summary(boot))
+    }
+  }
+}
+```
+
+---
+
+# 8. Decomposition of inequality
+
+```{r decomp, eval=cfg$modules$decomposition}
+if (isTRUE(cfg$modules$decomposition) && !is.null(cfg$decomposition_settings)) {
+  gvar  <- cfg$decomposition_settings$group_var
+  cvars <- cfg$decomposition_settings$covariates
+
+  dec <- tryCatch(
+    oaxaca_binary(df, outcome = cfg$outcomes$primary,
+                  group_var = gvar, covars = cvars),
+    error = function(e) { message("Decomposition failed: ", e$message); NULL })
+  if (!is.null(dec)) {
+    dec |> gt() |>
+      tab_header(glue::glue("Oaxaca-Blinder-Fairlie decomposition of the {gvar} gap")) |>
+      fmt_number(columns = value, decimals = 2)
+  }
+}
+```
+
+---
+
+# 9. E-values for residual confounding
+
+```{r evalue, eval=cfg$modules$evalue}
+if (isTRUE(cfg$modules$evalue) && exists("pr_tbl") && !is.null(pr_tbl)) {
+  # Compute E-values for the top non-intercept terms
+  ev_tbl <- pr_tbl |>
+    filter(term != "(Intercept)") |>
+    rowwise() |>
+    mutate(ev = list(e_value(PR, lo, hi, type = "RR"))) |>
+    tidyr::unnest(ev) |>
+    select(term, PR, lo, hi, E_estimate = estimate, E_ci_near_null = ci_near_null)
+  ev_tbl |> gt() |>
+    tab_header("E-values for each regression term (RR scale)")
+}
+```
+
+---
+
+# 10. ML robustness — unsupervised clustering
+
+```{r ml-cluster, eval=cfg$modules$ml_clustering}
+if (isTRUE(cfg$modules$ml_clustering) && !is.null(cfg$lca_settings)) {
+  ind <- cfg$lca_settings$indicators
+  k <- cfg$lca_settings$primary_classes
+  dat <- df |> select(all_of(ind)) |>
+    mutate(across(everything(), as.numeric)) |>
+    drop_na()
+
+  if (nrow(dat) > 100) {
+    set.seed(42)
+    km <- kmeans(dat, centers = k, nstart = 20)
+    cat("k-means cluster sizes:\n")
+    print(table(km$cluster))
+    cat("\nCluster centroids:\n")
+    print(round(km$centers, 3))
+  }
+}
+```
+
+---
+
+# 11. Session and reproducibility
+
+```{r session-info}
+sessionInfo()
+```
+
+```{r save-results}
+out_dir <- file.path(getwd(), "output")
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+saveRDS(list(config = cfg, n = nrow(df), date = Sys.time()),
+        file = file.path(out_dir, paste0(tools::file_path_sans_ext(basename(params$config)), "_run.rds")))
+cat("Run metadata saved.\n")
+```

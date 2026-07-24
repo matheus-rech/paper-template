@@ -1,0 +1,82 @@
+# Configuration for the NPH-phenotype triad manuscript
+# Used by paper_template.qmd via the `config:` Quarto parameter.
+
+paper:
+  title: "Prevalence and correlates of the normal-pressure-hydrocephalus phenotype in older Brazilian adults: a pooled cross-sectional analysis of ELSI-Brazil 2015–2024"
+  short_title: "NPH-phenotype triad in older Brazilian adults"
+  target_journal: "Lancet Regional Health – Americas"
+  authors: "Matheus Rech (Harvard T.H. Chan School of Public Health); collaborators TBD"
+
+sample:
+  data_file: "data/elsi_master.parquet"   # relative to repo root; override with PAPER_DATA
+  age_min: 60                  # Primary analytic restriction
+  sensitivity_age_min: 70      # Secondary restriction
+  include_waves: [1, 2, 3]     # Pooled all 3
+  survey_weight: "w_pooled"    # Default weight choice
+  na_drop: false               # Use multiple imputation, not complete-case
+
+outcomes:
+  primary: "nph_triad"
+  sensitivity:
+    - "nph_triad_strict"
+  dyads:
+    - "dyad_gait_cog"
+    - "dyad_gait_ui"
+    - "dyad_cog_ui"
+  components:
+    - "nph_gait"
+    - "cog_impair"
+    - "nph_ui"
+
+exposures:
+  # Primary exposure for the regression analyses
+  primary: "age_cat"           # Age effect is the headline biological gradient
+  secondary:
+    - "female"
+    - "region_label"
+    - "urban"
+    - "nonwhite"
+    - "educ_cat"
+    - "income_pc_tercile"
+    - "wave"
+
+modules:                       # Toggle individual analysis modules
+  table1: true                 # Survey-weighted descriptive Table 1
+  prevalence_map: true         # Prevalence by region/sex/age
+  poisson_PR: true             # Survey-weighted Poisson regression (PR)
+  iptw: false                  # No clean treatment contrast for prevalence design
+  lca: true                    # Latent class analysis on symptom set
+  network: true                # Symptom co-occurrence GGM
+  decomposition: true          # Oaxaca decomposition of regional/SES gap
+  mediation: false             # Not relevant for prevalence
+  evalue: true                 # E-values for top regression effects
+  ml_clustering: true          # HDBSCAN-style robustness check via igraph
+  iptw_diagnostics: false
+
+lca_settings:
+  indicators:                  # Variables to feed LCA
+    - "nph_gait"
+    - "cog_impair"
+    - "nph_ui"
+    - "fall_12mo"               # 4th indicator for richer class structure
+  classes_to_try: [2, 3, 4, 5]
+  primary_classes: 4
+
+network_settings:
+  variables:
+    - "gait_walk100_diff"
+    - "gait_device"
+    - "gait_fall"
+    - "recall_z"
+    - "fluency_z"
+    - "nph_ui"
+    - "fr_exhaust"
+
+decomposition_settings:
+  group_var: "nonwhite"        # Decompose race gap
+  covariates:
+    - "age"
+    - "female"
+    - "educ_years"
+    - "income_pc"
+    - "urban"

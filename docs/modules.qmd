@@ -1,0 +1,72 @@
+---
+title: "Analytic modules"
+subtitle: "What each section computes, and how to report it"
+---
+
+Sections 1, 2, 3 and 11 always run. Everything else is a toggle. Each module below lists the config keys it reads, the estimator, and what to check before believing the output.
+
+## § 1 Sample construction
+
+Applies `include_waves` and `age_min`, derives `fr_frail_bin` when it is the primary outcome, and prints a flow table from the master file to the analytic sample.
+
+**Check first.** If n is not what you expected, the config's sample block is wrong — stop here before reading any model.
+
+## § 2 Survey-weighted Table 1
+
+`gtsummary::tbl_svysummary` on the survey design, stratified by `exposures.primary`, with an overall column. Continuous variables as weighted mean (SD), categorical as unweighted n with weighted %. Missingness shown where present. If `gtsummary` is unavailable the section is skipped with a message rather than failing.
+
+**Report as.** Unweighted counts with weighted percentages — say so in the table footnote.
+
+## § 3 Weighted prevalence
+
+`wprev()` gives weighted prevalence with 95% CIs overall, by exposure, by wave, and (with `prevalence_map`) by macro-region and age group.
+
+**Check first.** Wave-specific estimates. A large jump across waves in a pooled cross-sectional design is usually composition or an item-wording change, not a real trend.
+
+## § 4 Prevalence ratios
+
+Survey-weighted Poisson (quasi-Poisson) regression with robust SEs, giving PRs with 95% CIs. Preferred over log-binomial for convergence and over odds ratios for interpretability with common outcomes.
+
+**Check first.** That the adjustment set in `exposures.secondary` is the one you preregistered, and that `wave` is in it.
+
+## § 5 IPTW
+
+Reads `iptw_settings`. Fits a propensity model for `treatment` on `ps_covariates`, builds stabilised IPT weights, then multiplies by the survey weight (DuGoff et al. 2014) so estimates stay generalisable to the target population. Reports standardised mean differences before and after weighting; with `iptw_diagnostics` it refits the primary model on the combined weights.
+
+**Check first.** Post-weighting |SMD| < 0.10 for every covariate, and the weight distribution — a handful of extreme weights means positivity is failing and the estimate is being driven by a few respondents.
+
+## § 6 Latent class analysis
+
+Reads `lca_settings`. Binary indicators are shifted 0/1 → 1/2 for `poLCA`, models are fitted across `classes_to_try`, and a BIC/entropy table plus class-conditional probabilities and posterior class sizes are reported for `primary_classes`.
+
+**Check first.** Whether BIC still falls at the largest K (the solution may be unidentified rather than better), entropy above ~0.80 for clean separation, and whether the smallest class is large enough to interpret.
+
+## § 7 Network analysis
+
+Reads `network_settings`. Estimates a regularised partial-correlation network (EBIC-glasso) among the listed variables. Near-collinear columns (|r| > 0.97) are dropped first so the input matrix is positive definite — composite scores such as `cog_z` are removed for this reason. With `bootnet` available, 200 nonparametric bootstraps summarise edge and strength stability; otherwise the pairwise correlation matrix is printed and the structure is interpreted descriptively.
+
+**Report as.** Descriptive dependence structure, not a causal graph. Note that the network is unweighted with respect to the survey design.
+
+## § 8 Inequality decomposition
+
+Reads `decomposition_settings`. Blinder–Oaxaca decomposition extended to binary outcomes (Fairlie), splitting the group gap into explained (composition of `covariates`) and unexplained components, with pooled-coefficient and group-coefficient variants.
+
+**Check first.** That the group variable is binary and that the covariate list contains nothing post-exposure.
+
+## § 9 E-values
+
+For each non-intercept PR term: the E-value for the point estimate and for the confidence limit nearest the null (VanderWeele & Ding 2017).
+
+**Report as.** "An unmeasured confounder would need associations of at least RR = X with both exposure and outcome, beyond measured covariates, to explain away this estimate." Compare it against the strongest measured confounder in your own model — that is the only meaningful benchmark.
+
+## § 10 Clustering robustness
+
+k-means with `primary_classes` centres on the LCA indicators; prints cluster sizes and centroids for comparison with the latent class profiles. Agreement supports the substantive phenotype claim; disagreement is worth a sentence in the limitations.
+
+## § 11 Reproducibility
+
+`sessionInfo()` plus `output/<config>_run.rds` containing the config, the analytic n, and the render timestamp. Cite the commit hash of the render that produced the reported numbers.
+
+## Method citations
+
+Ready-to-paste paragraphs with references live in `manuscript/methods-boilerplate.md`; the BibTeX entries are already in `manuscript/references.bib` (DuGoff 2014, VanderWeele & Ding 2017, Epskamp & Fried 2018, Linzer & Lewis 2011, Fairlie 2005, Zou 2004, STROBE 2007).

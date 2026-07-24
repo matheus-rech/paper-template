@@ -1,0 +1,28 @@
+# Data — never commit participant-level files
+data/*
+!data/README.md
+!data/elsi_master_codebook.csv
+*.parquet
+*.dta
+*.sav
+*.rds
+
+# Render artefacts
+output/*
+!output/.gitkeep
+figures/*
+!figures/.gitkeep
+docs/_site/
+.quarto/
+*_files/
+*.html
+!docs/examples/*.html
+
+# R / editor
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+renv/library/
+renv/staging/
+.DS_Store

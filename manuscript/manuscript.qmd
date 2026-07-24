@@ -1,0 +1,106 @@
+---
+title: "TITLE"
+short-title: "RUNNING HEAD"
+author:
+  - name: Matheus Machado Rech
+    affiliations:
+      - Harvard T.H. Chan School of Public Health, Boston, MA, USA
+    orcid: 0000-0000-0000-0000
+    email: mrech@hsph.harvard.edu
+    corresponding: true
+  - name: Coauthor Name
+    affiliations:
+      - Affiliation
+date: today
+bibliography: references.bib
+csl: https://www.zotero.org/styles/vancouver
+abstract: |
+  **Background.** One or two sentences on the gap.
+  **Methods.** Pooled cross-sectional analysis of NAME OF SURVEY, waves W (n = N).
+  Survey-weighted prevalence and prevalence ratios were estimated with ...
+  **Findings.** Point estimates with 95% CIs.
+  **Interpretation.** What changes because of this paper.
+  **Funding.** Source or "none".
+keywords: [keyword one, keyword two, keyword three]
+format:
+  docx:
+    number-sections: true
+    reference-doc: null
+  html:
+    toc: true
+    embed-resources: true
+execute:
+  echo: false
+---
+
+<!--
+Numbers in this manuscript come from output/<config>.html, produced by
+paper_template.qmd with configs/<config>.yml. Do not retype estimates by hand
+if you can avoid it — read them from output/<config>_run.rds or copy the exact
+figures from the rendered analysis, and note the render date below.
+
+Analysis config : configs/CONFIG.yml
+Analysis render : output/CONFIG.html (rendered YYYY-MM-DD)
+-->
+
+# Introduction
+
+Three paragraphs: what is known, what is missing, what this study does. Close with the specific objective in the language of the estimand (prevalence, prevalence ratio, weighted contrast).
+
+# Methods
+
+## Study design and population
+
+Pooled cross-sectional analysis of waves `WAVES` of `SURVEY`, treated as independent cross-sections rather than a closed cohort. Eligibility: age ≥ `AGE_MIN` years. The sample-construction table in § 1 of the analysis output reports each exclusion step.
+
+## Variables
+
+Outcome, exposure, and covariate definitions. Cite the codebook entries for each derived variable.
+
+## Statistical analysis
+
+<!-- Paste the relevant paragraphs from ../methods-boilerplate.md; they describe
+     exactly what the enabled modules compute, with citations. -->
+
+Analyses were run in R using a version-controlled, config-driven Quarto workspace [@paper_template]; all code and the analysis configuration for this manuscript are available at REPO URL.
+
+## Ethics
+
+Approval body, protocol number, and the consent/secondary-use statement for the source survey.
+
+# Results
+
+## Sample and descriptive characteristics
+
+Refer to Table 1 (§ 2 of the analysis output).
+
+## Primary analysis
+
+Prevalence and prevalence ratios (§ 3–4).
+
+## Secondary and sensitivity analyses
+
+IPTW-adjusted estimates and balance (§ 5), latent classes (§ 6), symptom network (§ 7), decomposition (§ 8), E-values (§ 9), clustering robustness (§ 10).
+
+# Discussion
+
+Paragraph 1: principal findings. 2: comparison with prior work. 3: mechanisms/interpretation. 4: strengths and limitations, including the repeated cross-sectional design and any residual-confounding argument supported by the E-values. 5: implications.
+
+# Declarations
+
+**Contributors.** CRediT statement per author.
+**Data sharing.** Where the source data can be obtained; note that participant-level data are not redistributed in the analysis repository.
+**Code availability.** REPO URL, commit hash.
+**Conflicts of interest.** None declared / list.
+
+# References
+
+::: {#refs}
+:::
+
+# Tables and figures
+
+Table 1. Weighted characteristics of the analytic sample.
+Table 2. Prevalence ratios for the primary outcome.
+Figure 1. Sample construction flow.
+Figure 2. Symptom network (EBIC-glasso).

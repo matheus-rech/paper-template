@@ -1,0 +1,69 @@
+---
+title: "Paper workflow"
+subtitle: "Idea to submission, in six steps"
+---
+
+## Step 1 — Scaffold
+
+```bash
+scripts/new_paper.sh stroke_rehab
+```
+
+Creates `configs/stroke_rehab.yml` (a copy of the commented template), `manuscript/stroke_rehab/manuscript.qmd`, a local `references.bib`, and a pre-analysis plan stub.
+
+## Step 2 — Specify the paper in the config
+
+Fill in `paper:`, `sample:`, `outcomes:`, `exposures:`, then decide the method stack with `modules:`. See the [config reference](config-reference.qmd). A useful default for a new descriptive paper:
+
+```yaml
+modules:
+  table1: true
+  prevalence_map: true
+  poisson_PR: true
+  evalue: true
+  iptw: false
+  lca: false
+  network: false
+  decomposition: false
+```
+
+Add IPTW when there is a defensible treatment contrast; add LCA and the network when the outcome is a symptom cluster; add decomposition when the paper is about a group gap.
+
+## Step 3 — Preregister
+
+Copy the plan into OSF, fill it against the **locked** config, and register before you look at outcome–exposure associations. Record the config's git commit hash in the registration; that is what makes the plan verifiable.
+
+## Step 4 — Render and iterate
+
+```bash
+python3 scripts/validate_configs.py configs/stroke_rehab.yml
+make paper CONFIG=configs/stroke_rehab.yml
+```
+
+Read the output top to bottom. The flow table in § 1 is the first thing to check: if n is not what you expected, the problem is the sample block, not the model. Iterate on the config, not on the template.
+
+## Step 5 — Write
+
+Numbers move from `output/stroke_rehab.html` into `manuscript/stroke_rehab/manuscript.qmd`. Paste the relevant paragraphs from `manuscript/methods-boilerplate.md` into the Methods section — they already describe the exact estimators the enabled modules ran, with citations. Fill `STROBE-checklist.md` as you go rather than at submission.
+
+## Step 6 — Hand off and submit
+
+```bash
+./smoke_test.sh                        # everything still renders
+git commit -am "stroke-rehab analysis v1" && git push
+```
+
+Then in the manuscript: repository URL plus the commit hash for the render that produced the reported numbers, the data-availability statement from [Data](data.qmd), and the cover letter from `manuscript/cover-letter.md`.
+
+## Who does what
+
+| Role | Owns |
+|------|------|
+| Lead analyst | config, render, `output/*.html`, commit hash in the manuscript |
+| Writing lead | `manuscript/<paper>/manuscript.qmd`, abstract, discussion |
+| Methods reviewer | adjustment set, module choices, IPTW balance, E-value interpretation |
+| Everyone | never editing estimates by hand |
+
+## Changing shared machinery
+
+If your paper needs an estimator that does not exist yet, add it to `R/helpers.R` behind a module toggle so every future paper inherits it, and open a pull request — `R/helpers.R` and `paper_template.qmd` affect all papers in flight. See `CONTRIBUTING.md`.

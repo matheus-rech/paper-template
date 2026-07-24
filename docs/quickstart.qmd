@@ -1,0 +1,68 @@
+---
+title: "Quickstart"
+---
+
+## 1. Get your own copy
+
+On GitHub, open [matheus-rech/paper-template](https://github.com/matheus-rech/paper-template) and click **Use this template → Create a new repository**. That gives you a clean repository with no shared history. Then:
+
+```bash
+git clone https://github.com/<you>/<your-new-repo>.git
+cd <your-new-repo>
+```
+
+Cloning directly also works if you only want to run the existing papers.
+
+## 2. Install the toolchain
+
+- **Quarto** ≥ 1.4 — [download](https://quarto.org/docs/get-started/)
+- **R** ≥ 4.2
+- **Python** 3 (only for the config validator)
+
+```bash
+Rscript R/00_setup_packages.R     # or: make setup
+```
+
+Required packages: `arrow`, `haven`, `dplyr`, `tidyr`, `readr`, `yaml`, `glue`, `broom`, `purrr`, `rlang`, `survey`, `srvyr`, `ggplot2`, `gt`.
+Optional: `gtsummary` (Table 1), `poLCA` (LCA), `bootnet` + `qgraph` (network), `EValue` (E-values), `mice` (imputation). Each has a fallback, so a missing optional package degrades one section instead of breaking the render.
+
+## 3. Point at the data
+
+Nothing is bundled. Put your authorised analytic file where the config expects it, or override the path:
+
+```bash
+export PAPER_DATA=~/secure/elsi/elsi_master.parquet
+```
+
+Required columns and the ELSI-Brasil backbone are documented in [Data](data.qmd).
+
+## 4. Render an example
+
+```bash
+python3 scripts/validate_configs.py                # structural check, ~1 second
+make paper CONFIG=configs/nph_triad.yml            # → output/nph_triad.html
+```
+
+Equivalent without make:
+
+```bash
+quarto render paper_template.qmd -P config:configs/nph_triad.yml --to html
+```
+
+Word output for coauthor review: `make docx CONFIG=configs/nph_triad.yml`.
+
+## 5. Confirm the whole workspace still works
+
+```bash
+./smoke_test.sh      # renders every config in configs/
+```
+
+Run this before handing the repository to anyone. If you have never seen the output, look at the [rendered examples](examples.qmd) first — they were produced by exactly these two configs.
+
+## 6. Start your paper
+
+```bash
+scripts/new_paper.sh my_paper
+```
+
+Then follow the [paper workflow](workflow.qmd).

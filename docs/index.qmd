@@ -1,0 +1,50 @@
+---
+title: "One template, every paper"
+subtitle: "How this workspace is organised, and what you are expected to do in it"
+---
+
+## The idea
+
+Every paper in this programme shares the same statistical substrate: a complex survey design, a binary outcome, an adjustment set, and a stack of robustness analyses. So the analysis is written **once**, as a parameterised Quarto document, and each manuscript is a small YAML file that says which sample, which outcome, which exposure, and which methods to run.
+
+```bash
+quarto render paper_template.qmd -P config:configs/nph_triad.yml      # paper 1
+quarto render paper_template.qmd -P config:configs/cancer_frailty.yml # paper 3
+```
+
+Same code, same estimators, same table formats, different paper. Nothing in `paper_template.qmd` is paper-specific.
+
+## What that buys us
+
+- **Comparability.** Table 1 and the prevalence-ratio model are literally the same code across manuscripts, so reviewers' questions on one paper have the same answer in all of them.
+- **Preregistration that matches reality.** The pre-analysis plan is written against config keys, so what was registered is what runs.
+- **Reproducibility.** Each render archives the config, the analytic n, and `sessionInfo()` to `output/<config>_run.rds`.
+- **No accidental data leaks.** The repository ships code and documentation only. Analytic files are resolved at render time from a local path.
+
+## Repository map
+
+| Path | What it is | Do you edit it? |
+|------|-----------|-----------------|
+| `paper_template.qmd` | The 11-module parameterised analysis | Only to add machinery every paper inherits |
+| `R/helpers.R` | Analysis library — design, estimators, IPTW, LCA, network, decomposition, E-values | Add functions, don't hard-code paper choices |
+| `configs/_template.yml` | Commented blank config | Copy it per paper |
+| `configs/*.yml` | One file per manuscript | Yes — this is your main surface |
+| `manuscript/` | Manuscript skeleton, methods boilerplate, STROBE, cover letter | Yes |
+| `preregistration/` | OSF pre-analysis plan template | Yes, before analysing |
+| `data/` | Where the analytic file goes; never committed | Local only |
+| `docs/` | This guide | Yes, when behaviour changes |
+
+## Start here
+
+1. [Quickstart](quickstart.qmd) — install, render an example, confirm your environment works.
+2. [Paper workflow](workflow.qmd) — the six steps from idea to submitted manuscript.
+3. [Config reference](config-reference.qmd) — every key, with its effect.
+4. [Analytic modules](modules.qmd) — what each section actually computes, and how to report it.
+
+## Ground rules for coauthors
+
+1. No participant-level data in git, ever.
+2. No estimate typed into the manuscript that did not come from a render.
+3. One config per paper; paper-specific logic belongs in the config, not in the template.
+4. Validate the config before a long render: `python3 scripts/validate_configs.py`.
+5. Register the analysis plan before looking at outcome–exposure associations.

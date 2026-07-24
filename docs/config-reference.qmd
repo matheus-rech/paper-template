@@ -1,0 +1,108 @@
+---
+title: "Config reference"
+subtitle: "Every key read by paper_template.qmd"
+---
+
+A config is the complete specification of a paper. Copy `configs/_template.yml`, never write one from scratch.
+
+## `paper:`
+
+| Key | Required | Effect |
+|-----|----------|--------|
+| `title` | yes | Document heading in the rendered analysis |
+| `short_title` | no | Running head, carried into the manuscript |
+| `target_journal` | yes | Printed in the header; keeps the format target explicit |
+| `authors` | no | Printed in the header |
+
+## `sample:`
+
+| Key | Required | Effect |
+|-----|----------|--------|
+| `data_file` | yes | Path to the analytic file (`.parquet`, `.csv`, `.dta`). Overridden by `PAPER_DATA` |
+| `age_min` | yes | Primary age restriction, applied as `age >= age_min` |
+| `sensitivity_age_min` | no | Documented alternative restriction for sensitivity analysis |
+| `include_waves` | yes | Waves pooled as independent cross-sections, e.g. `[2, 3]` |
+| `survey_weight` | yes | Weight column passed to the design; PSU is `psu`, stratum is `stratum` |
+| `na_drop` | no | `false` keeps missing values for imputation; `true` is complete-case |
+
+Both filters appear in the § 1 flow table, so the exclusion cascade is always reported.
+
+## `outcomes:`
+
+| Key | Required | Effect |
+|-----|----------|--------|
+| `primary` | yes | Binary (0/1) outcome for prevalence and the PR model |
+| `sensitivity` | no | Alternative operationalisations, documented for the reader |
+| `components` | no | Sub-items added to Table 1 (e.g. the three items of a triad) |
+| `dyads` | no | Pairwise combinations, for triad-style outcomes |
+
+`fr_frail_bin` is derived inside the template from `fried_class == "Frail"`; other derived outcomes must exist in the analytic file.
+
+## `exposures:`
+
+| Key | Required | Effect |
+|-----|----------|--------|
+| `primary` | yes | Table 1 stratifier and first term in the PR model |
+| `secondary` | no | The rest of the adjustment set, in model order |
+
+The model formula is literally `outcomes.primary ~ exposures.primary + exposures.secondary`, so the adjustment set is visible in the config rather than buried in code.
+
+## `modules:`
+
+Booleans. `false` skips the section entirely.
+
+| Toggle | Section | Needs |
+|--------|---------|-------|
+| `table1` | § 2 | `gtsummary` (optional) |
+| `prevalence_map` | § 3 region/age tables | `region_label`, `age_cat` |
+| `poisson_PR` | § 4 | — |
+| `iptw` | § 5 | `iptw_settings` |
+| `iptw_diagnostics` | § 5 refit on combined weights | `iptw: true` |
+| `lca` | § 6 | `lca_settings`, `poLCA` |
+| `network` | § 7 | `network_settings`, `bootnet` (falls back to correlations) |
+| `decomposition` | § 8 | `decomposition_settings` |
+| `evalue` | § 9 | `poisson_PR: true` |
+| `ml_clustering` | § 10 | `lca_settings` |
+| `mediation` | reserved | not yet wired |
+
+## Method settings blocks
+
+Only required when the matching module is `true`. The validator enforces this pairing.
+
+```yaml
+iptw_settings:
+  treatment: "cancer_survivor"          # binary treatment variable
+  ps_covariates: ["age", "female", "race", "educ_years", "income_pc", "urban", "region"]
+
+lca_settings:
+  indicators: ["nph_gait", "cog_impair", "nph_ui", "fall_12mo"]  # binary items
+  classes_to_try: [2, 3, 4, 5]
+  primary_classes: 4                    # must be inside classes_to_try
+
+network_settings:
+  variables: ["fr_weight_loss", "fr_exhaust", "fr_low_act", "fr_slow_gait", "fr_weak_grip"]
+
+decomposition_settings:
+  group_var: "nonwhite"                 # binary group indicator
+  covariates: ["age", "female", "educ_years", "income_pc", "urban"]
+```
+
+## Validation
+
+```bash
+python3 scripts/validate_configs.py                     # all configs
+python3 scripts/validate_configs.py configs/my_paper.yml
+```
+
+Errors (render will fail): missing sections or keys, a module enabled without its settings block, `primary_classes` outside `classes_to_try`. Warnings (render will succeed): unknown toggles, `iptw_diagnostics` without `iptw`, `evalue` without `poisson_PR`.
+
+## Worked contrast
+
+The two shipped configs differ only in the config file, and produce very different papers:
+
+| | `nph_triad.yml` | `cancer_frailty.yml` |
+|---|---|---|
+| Sample | age ≥ 60, waves 1–3 | age ≥ 50, waves 2–3 |
+| Outcome | `nph_triad` | `fr_frail_bin` |
+| Exposure | `age_cat` | `cancer_survivor` |
+| Extra methods | LCA (K=4), network, decomposition, k-means | IPTW + balance + refit, network, decomposition |
